@@ -11,7 +11,7 @@ TODAY_DATE="$(date -u +%F)"
 LAST_COMMIT_DATE="$(git log -1 --format=%cs 2>/dev/null || true)"
 if [[ -n "$LAST_COMMIT_DATE" && "$LAST_COMMIT_DATE" == "$TODAY_DATE" ]]; then
   echo "Commit already exists for $TODAY_DATE; skipping."
-  #exit 0
+  exit 0
 fi
 
 if [[ -z "${GEMINI_API_KEY:-}" ]]; then
