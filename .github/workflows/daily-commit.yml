@@ -1,0 +1,52 @@
+name: Daily Generated Commit
+
+on:
+  schedule:
+    - cron: "13,37 * * * *"   # Adjust hour/minute per repo (UTC)
+  workflow_dispatch:       # Allows manual "Run workflow" testing from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python and venv
+        run: |
+          python3 -m venv /tmp/venv
+          /tmp/venv/bin/pip install --upgrade pip
+          /tmp/venv/bin/pip install -U google-genai
+
+      - name: Configure git and sync latest changes
+        run: |
+          git config user.name "Pavitra Kanetkar"
+          git config user.email "1067815+elex07@users.noreply.github.com"
+          git pull --rebase
+
+      - name: Run daily generator script
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VENV_BIN: /tmp/venv/bin
+        run: |
+          chmod +x ./script.sh
+          ./script.sh
+
+      - name: Commit and push changes
+        run: |
+          if [ "${SHOULD_COMMIT:-}" = "1" ]; then
+           if [ -z "${GENERATED_COMMIT_MSG:-}" ]; then
+             echo "Error: GENERATED_COMMIT_MSG is empty." >&2
+             exit 1
+           fi
+           git add .
+           git commit -m "$GENERATED_COMMIT_MSG"
+           git push
+          else
+           echo "No changes to commit."
+          fi

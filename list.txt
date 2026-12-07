@@ -1,0 +1,20 @@
+linux_diagnostics/disk_inode_watchdog.py|Create A disk space and inode usage monitor with threshold alerts and large file scanner
+linux_diagnostics/zombie_process_reaper.py|Create A process inspector that detects zombie and high-RSS processes from /proc
+linux_diagnostics/systemd_service_auditor.py|Create A systemd unit health checker that reports failed services and recent journald errors
+linux_diagnostics/oom_killer_log_parser.py|Create A kernel dmesg and syslog parser that summarizes OOM killer events and victim processes
+networking/ssl_cert_expiry_checker.py|Create A TLS certificate expiration scanner for a list of internal and public HTTPS endpoints
+networking/port_latency_probe.py|Create A TCP port reachability and connection latency checker with JSON summary output
+networking/dns_propagation_verifier.py|Create A DNS record verification tool comparing A, CNAME, and TXT responses across resolvers
+networking/nginx_access_log_analyzer.py|Create An Nginx access log analyzer reporting top client IPs, HTTP 5xx spikes, and slow upstream latency
+aws_ops/ec2_unattached_ebs_auditor.py|Create An AWS boto3 audit script to identify unattached EBS volumes and calculate monthly waste
+aws_ops/iam_stale_access_keys_report.py|Create An IAM credential auditor flagging access keys older than 90 days or unused
+aws_ops/s3_public_bucket_scanner.py|Create An S3 security checker verifying public access blocks, encryption, and versioning across buckets
+aws_ops/ecs_service_deployment_waiter.py|Create An ECS deployment watcher that polls service stability and prints stopped task failure reasons
+containers_k8s/k8s_crashloop_pod_collector.py|Create A Kubernetes pod diagnostics collector fetching logs and events for CrashLoopBackOff pods
+containers_k8s/docker_dangling_resource_pruner.py|Create A dry-run-first Docker cleanup utility reporting reclaimable images, volumes, and exited containers
+cicd_automation/git_stale_branch_cleaner.py|Create A Git repository maintenance tool listing merged or stale branches older than 60 days
+cicd_automation/secret_leak_regex_scanner.py|Create A pre-commit entropy and regex scanner detecting hardcoded API keys, tokens, and private keys
+cicd_automation/yaml_env_config_validator.py|Create A deployment config validator checking required keys and schema types across environment YAML files
+sre_reliability/prometheus_alert_silencer.py|Create An Alertmanager API client to create, list, and expire maintenance window silences
+sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and burn-rate calculator from availability target and downtime minutes
+backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
