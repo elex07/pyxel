@@ -1,4 +1,3 @@
-linux_diagnostics/systemd_service_auditor.py|Create A systemd unit health checker that reports failed services and recent journald errors
 linux_diagnostics/oom_killer_log_parser.py|Create A kernel dmesg and syslog parser that summarizes OOM killer events and victim processes
 networking/ssl_cert_expiry_checker.py|Create A TLS certificate expiration scanner for a list of internal and public HTTPS endpoints
 networking/port_latency_probe.py|Create A TCP port reachability and connection latency checker with JSON summary output
@@ -18,3 +17,4 @@ sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and bu
 backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
 linux_diagnostics/kernel_sysctl_drift_checker.py|Create A kernel sysctl parameter drift detector against golden compliance baselines
 networking/iptables_rule_audit_generator.py|Create An iptables and nftables rule auditor that parses active firewall policies for redundant rules and exposed ports
+security_compliance/ssh_authorized_keys_auditor.py|Create An SSH authorized keys auditor that flags unauthorized public keys and insecure file permissions across user homes
