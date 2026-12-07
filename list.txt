@@ -1,4 +1,3 @@
-linux_diagnostics/disk_inode_watchdog.py|Create A disk space and inode usage monitor with threshold alerts and large file scanner
 linux_diagnostics/zombie_process_reaper.py|Create A process inspector that detects zombie and high-RSS processes from /proc
 linux_diagnostics/systemd_service_auditor.py|Create A systemd unit health checker that reports failed services and recent journald errors
 linux_diagnostics/oom_killer_log_parser.py|Create A kernel dmesg and syslog parser that summarizes OOM killer events and victim processes
@@ -18,3 +17,4 @@ cicd_automation/yaml_env_config_validator.py|Create A deployment config validato
 sre_reliability/prometheus_alert_silencer.py|Create An Alertmanager API client to create, list, and expire maintenance window silences
 sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and burn-rate calculator from availability target and downtime minutes
 backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
+linux_diagnostics/kernel_sysctl_drift_checker.py|Create A kernel sysctl parameter drift detector against golden compliance baselines
