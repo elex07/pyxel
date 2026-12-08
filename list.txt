@@ -1,4 +1,3 @@
-networking/ssl_cert_expiry_checker.py|Create A TLS certificate expiration scanner for a list of internal and public HTTPS endpoints
 networking/port_latency_probe.py|Create A TCP port reachability and connection latency checker with JSON summary output
 networking/dns_propagation_verifier.py|Create A DNS record verification tool comparing A, CNAME, and TXT responses across resolvers
 networking/nginx_access_log_analyzer.py|Create An Nginx access log analyzer reporting top client IPs, HTTP 5xx spikes, and slow upstream latency
@@ -18,3 +17,4 @@ linux_diagnostics/kernel_sysctl_drift_checker.py|Create A kernel sysctl paramete
 networking/iptables_rule_audit_generator.py|Create An iptables and nftables rule auditor that parses active firewall policies for redundant rules and exposed ports
 security_compliance/ssh_authorized_keys_auditor.py|Create An SSH authorized keys auditor that flags unauthorized public keys and insecure file permissions across user homes
 linux_diagnostics/network_interface_drop_monitor.py|Create A network interface error and packet drop monitor that alerts on incremental interface degradation from /proc/net/dev
+linux_diagnostics/tcp_connection_state_counter.py|Create A TCP connection state aggregator that tracks TIME_WAIT and CLOSE_WAIT socket exhaustion risks
