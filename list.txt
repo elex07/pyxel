@@ -1,4 +1,3 @@
-aws_ops/s3_public_bucket_scanner.py|Create An S3 security checker verifying public access blocks, encryption, and versioning across buckets
 aws_ops/ecs_service_deployment_waiter.py|Create An ECS deployment watcher that polls service stability and prints stopped task failure reasons
 containers_k8s/k8s_crashloop_pod_collector.py|Create A Kubernetes pod diagnostics collector fetching logs and events for CrashLoopBackOff pods
 containers_k8s/docker_dangling_resource_pruner.py|Create A dry-run-first Docker cleanup utility reporting reclaimable images, volumes, and exited containers
@@ -18,3 +17,4 @@ linux_diagnostics/cgroup_memory_pressure_monitor.py|Create a cgroup memory press
 linux_diagnostics/systemd_journal_error_aggregator.py|Create a systemd journal log parser that aggregates critical service errors and formats structured alert payloads
 linux_diagnostics/process_file_descriptor_leaks.py|Create A diagnostic script to identify processes exceeding file descriptor limits and report open socket counts
 linux_diagnostics/kernel_module_blacklist_auditor.py|Create A kernel module auditor checking loaded drivers against a compliance blacklist
+sre_reliability/redis_cluster_failover_monitor.py|Create A monitoring script that polls Redis cluster node health and replication lag to trigger automated failover alerts
