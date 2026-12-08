@@ -1,4 +1,3 @@
-networking/port_latency_probe.py|Create A TCP port reachability and connection latency checker with JSON summary output
 networking/dns_propagation_verifier.py|Create A DNS record verification tool comparing A, CNAME, and TXT responses across resolvers
 networking/nginx_access_log_analyzer.py|Create An Nginx access log analyzer reporting top client IPs, HTTP 5xx spikes, and slow upstream latency
 aws_ops/ec2_unattached_ebs_auditor.py|Create An AWS boto3 audit script to identify unattached EBS volumes and calculate monthly waste
@@ -18,3 +17,4 @@ networking/iptables_rule_audit_generator.py|Create An iptables and nftables rule
 security_compliance/ssh_authorized_keys_auditor.py|Create An SSH authorized keys auditor that flags unauthorized public keys and insecure file permissions across user homes
 linux_diagnostics/network_interface_drop_monitor.py|Create A network interface error and packet drop monitor that alerts on incremental interface degradation from /proc/net/dev
 linux_diagnostics/tcp_connection_state_counter.py|Create A TCP connection state aggregator that tracks TIME_WAIT and CLOSE_WAIT socket exhaustion risks
+linux_diagnostics/systemd_failed_units_alerter.py|Create A systemd failed unit monitor that sends webhook alerts for newly degraded services
