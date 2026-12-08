@@ -1,4 +1,3 @@
-networking/nginx_access_log_analyzer.py|Create An Nginx access log analyzer reporting top client IPs, HTTP 5xx spikes, and slow upstream latency
 aws_ops/ec2_unattached_ebs_auditor.py|Create An AWS boto3 audit script to identify unattached EBS volumes and calculate monthly waste
 aws_ops/iam_stale_access_keys_report.py|Create An IAM credential auditor flagging access keys older than 90 days or unused
 aws_ops/s3_public_bucket_scanner.py|Create An S3 security checker verifying public access blocks, encryption, and versioning across buckets
@@ -18,3 +17,4 @@ linux_diagnostics/network_interface_drop_monitor.py|Create A network interface e
 linux_diagnostics/tcp_connection_state_counter.py|Create A TCP connection state aggregator that tracks TIME_WAIT and CLOSE_WAIT socket exhaustion risks
 linux_diagnostics/systemd_failed_units_alerter.py|Create A systemd failed unit monitor that sends webhook alerts for newly degraded services
 linux_diagnostics/cgroup_memory_pressure_monitor.py|Create a cgroup memory pressure monitor that parses memory.events for oom and pressure stall information
+linux_diagnostics/systemd_journal_error_aggregator.py|Create a systemd journal log parser that aggregates critical service errors and formats structured alert payloads
