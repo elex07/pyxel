@@ -2,195 +2,227 @@
 """
 AWS Unattached EBS Volumes Auditor and Waste Calculator
 
-Purpose:
-    Identifies all unattached Amazon EBS volumes across specified AWS regions
-    and calculates the estimated monthly financial waste based on volume types
-    and sizes.
+This script audits all AWS EBS volumes within a specified region (or all regions)
+to identify unattached volumes (status: 'available'). It calculates the estimated
+monthly financial waste based on volume size, volume type, and standard AWS pricing.
 
 Usage:
-    python3 aws_ops/ec2_unattached_ebs_auditor.py [--regions us-east-1 us-west-2] [--profile default] [--output json]
+    python3 ec2_unattached_ebs_auditor.py [--region REGION] [--profile PROFILE] [--delete] [--output FILE]
+
+Requirements:
+    - Python 3.8+
+    - boto3
 """
 
 import argparse
-import json
-import logging
 import sys
-import boto3
-from botocore.exceptions import BotoCoreError, ClientError
+import logging
+from datetime import datetime
+from typing import List, Dict, Any
 
-# Estimated baseline monthly cost per GB (USD) for standard EBS volume types.
-# Note: Actual costs vary by AWS Region and pricing tiers. These are approximations for auditing.
+try:
+    import boto3
+    from botocore.exceptions import BotoCoreError, ClientError
+except ImportError:
+    print("Error: 'boto3' library is required. Install it via 'pip install boto3'.", file=sys.stderr)
+    sys.exit(1)
+
+# Configure structured logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+    handlers=[logging.StreamHandler(sys.stdout)]
+)
+logger = logging.getLogger("EBSAuditor")
+
+# Approximate monthly cost per GB for common EBS volume types (USD)
+# Note: Actual pricing varies by region. These are standard baseline estimates.
 EBS_PRICING_PER_GB_MONTH = {
-    'gp2': 0.10,
-    'gp3': 0.08,
-    'io1': 0.125,
-    'io2': 0.125,
-    'st1': 0.045,
-    'sc1': 0.025,
-    'standard': 0.05
+    "gp2": 0.10,
+    "gp3": 0.08,
+    "io1": 0.125,
+    "io2": 0.125,
+    "st1": 0.045,
+    "sc1": 0.025,
+    "standard": 0.05
 }
 
-def setup_logging():
-    """Configures logging format and severity."""
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s [%(levelname)s] %(message)s',
-        handlers=[logging.StreamHandler(sys.stdout)]
-    )
+DEFAULT_COST_PER_GB = 0.10  # Fallback estimate
 
-def estimate_monthly_cost(volume_type, size_gb):
-    """Calculates estimated monthly cost for a given volume type and size."""
-    rate = EBS_PRICING_PER_GB_MONTH.get(volume_type, 0.10)  # Default fallback to gp2 equivalent rate
-    return round(size_gb * rate, 2)
 
-def audit_region_volumes(region, profile_name):
-    """Audits a single AWS region for unattached EBS volumes."""
-    session_kwargs = {'region_name': region}
-    if profile_name:
-        session_kwargs['profile_name'] = profile_name
-
-    try:
-        session = boto3.Session(**session_kwargs)
-        ec2 = session.client('ec2')
-        
-        logging.info("Scanning region %s for unattached EBS volumes...", region)
-        
-        # Filter for volumes with status 'available' (unattached)
-        paginator = ec2.get_paginator('describe_volumes')
-        page_iterator = paginator.paginate(
-            Filters=[{'Name': 'status', 'Values': ['available']}]
-        )
-
-        region_volumes = []
-        for page in page_iterator:
-            for vol in page['Volumes']:
-                vol_id = vol['VolumeId']
-                vol_type = vol['VolumeType']
-                size = vol['Size']
-                create_time = vol['CreateTime'].isoformat()
-                
-                monthly_cost = estimate_monthly_cost(vol_type, size)
-                
-                # Extract tags if available
-                tags = {tag['Key']: tag['Value'] for tag in vol.get('Tags', [])}
-                name_tag = tags.get('Name', 'N/A')
-
-                region_volumes.append({
-                    'VolumeId': vol_id,
-                    'Region': region,
-                    'Name': name_tag,
-                    'VolumeType': vol_type,
-                    'SizeGB': size,
-                    'CreateTime': create_time,
-                    'EstimatedMonthlyCostUSD': monthly_cost,
-                    'Tags': tags
-                })
-
-        return region_volumes
-
-    except (BotoCoreError, ClientError) as e:
-        logging.error("AWS API error in region %s: %s", region, e)
-        return []
-    except Exception as e:
-        logging.error("Unexpected error in region %s: %s", region, e)
-        return []
-
-def get_target_regions(session, explicit_regions):
-    """Determines target regions to audit."""
-    if explicit_regions:
-        return explicit_regions
-    
-    try:
-        ec2 = session.client('ec2')
-        regions = [region['RegionName'] for region in ec2.describe_regions()['Regions']]
-        return regions
-    except (BotoCoreError, ClientError) as e:
-        logging.error("Failed to automatically retrieve AWS regions: %s", e)
-        # Fallback to a common default region if discovery fails
-        return ['us-east-1']
-
-def main():
-    setup_logging()
-    
+def parse_arguments() -> argparse.Namespace:
+    """Parse command line arguments."""
     parser = argparse.ArgumentParser(
-        description="Identify unattached AWS EBS volumes and calculate monthly financial waste."
+        description="Audit AWS unattached EBS volumes and calculate monthly financial waste."
     )
     parser.add_argument(
-        '--regions',
-        nargs='*',
-        help="Space-separated list of AWS regions to audit. If omitted, all regions are scanned."
+        "--region",
+        type=str,
+        default=None,
+        help="AWS region to audit (e.g., us-east-1). If omitted, audits all regions."
     )
     parser.add_argument(
-        '--profile',
+        "--profile",
+        type=str,
+        default=None,
         help="AWS CLI profile name to use for authentication."
     )
     parser.add_argument(
-        '--output',
-        choices=['text', 'json'],
-        default='text',
-        help="Output format style (default: text)."
+        "--delete",
+        action="store_true",
+        help="Interactive flag to delete the identified unattached volumes. (USE WITH CAUTION)"
     )
+    parser.add_argument(
+        "--output",
+        type=str,
+        default=None,
+        help="Path to export audit results as a JSON file."
+    )
+    return parser.parse_args()
 
-    args = parser.parse_args()
 
+def get_regions(session: boto3.Session, target_region: str = None) -> List[str]:
+    """Retrieve list of AWS regions to audit."""
+    if target_region:
+        return [target_region]
     try:
-        # Establish base session for region discovery if needed
-        base_session_kwargs = {}
-        if args.profile:
-            base_session_kwargs['profile_name'] = args.profile
-        base_session = boto3.Session(**base_session_kwargs)
+        ec2_client = session.client("ec2", region_name="us-east-1")
+        regions = [region["RegionName"] for region in ec2_client.describe_regions()["Regions"]]
+        return regions
+    except (BotoCoreError, ClientError) as e:
+        logger.error("Failed to fetch AWS regions: %s", e)
+        sys.exit(2)
 
-        regions = get_target_regions(base_session, args.regions)
-        logging.info("Target regions for audit: %s", ", ".join(regions))
 
-        all_unattached_volumes = []
-        for region in regions:
-            volumes = audit_region_volumes(region, args.profile)
+def calculate_monthly_cost(volume_type: str, size_gb: int) -> float:
+    """Calculate estimated monthly cost for an EBS volume."""
+    rate = EBS_PRICING_PER_GB_MONTH.get(volume_type, DEFAULT_COST_PER_GB)
+    return round(size_gb * rate, 2)
+
+
+def audit_region_volumes(session: boto3.Session, region: str) -> List[Dict[str, Any]]:
+    """Audit unattached EBS volumes in a specific region."""
+    unattached_volumes = []
+    try:
+        ec2_client = session.client("ec2", region_name=region)
+        paginator = ec2_client.get_paginator("describe_volumes")
+        
+        filters = [{"Name": "status", "Values": ["available"]}]
+        
+        for page in paginator.paginate(Filters=filters):
+            for vol in page.get("Volumes", []):
+                vol_id = vol["VolumeId"]
+                vol_type = vol["VolumeType"]
+                size_gb = vol["Size"]
+                create_time = vol["CreateTime"].isoformat()
+                tags = {tag["Key"]: tag["Value"] for tag in vol.get("Tags", [])}
+                
+                monthly_waste = calculate_monthly_cost(vol_type, size_gb)
+                
+                volume_info = {
+                    "VolumeId": vol_id,
+                    "Region": region,
+                    "VolumeType": vol_type,
+                    "SizeGB": size_gb,
+                    "CreateTime": create_time,
+                    "MonthlyWasteUSD": monthly_waste,
+                    "Tags": tags
+                }
+                unattached_volumes.append(volume_info)
+                
+    except (BotoCoreError, ClientError) as e:
+        logger.error("Error auditing region %s: %s", region, e)
+        
+    return unattached_volumes
+
+
+def delete_volumes(session: boto3.Session, volumes: List[Dict[str, Any]]) -> None:
+    """Interactively delete specified unattached volumes."""
+    print("\n--- WARNING: Volume Deletion Mode Enabled ---")
+    confirm = input("Are you sure you want to permanently delete these unattached volumes? Type 'DELETE' to confirm: ")
+    if confirm != "DELETE":
+        logger.info("Deletion aborted by user.")
+        return
+
+    for vol in volumes:
+        vol_id = vol["VolumeId"]
+        region = vol["Region"]
+        try:
+            client = session.client("ec2", region_name=region)
+            client.delete_volume(VolumeId=vol_id)
+            logger.info("Successfully deleted volume %s in region %s", vol_id, region)
+        except (BotoCoreError, ClientError) as e:
+            logger.error("Failed to delete volume %s in region %s: %s", vol_id, region, e)
+
+
+def main() -> int:
+    """Main execution flow for the EBS auditor script."""
+    args = parse_arguments()
+    
+    session_kwargs = {}
+    if args.profile:
+        session_kwargs["profile_name"] = args.profile
+        
+    try:
+        session = boto3.Session(**session_kwargs)
+        # Verify credentials early
+        session.client("sts").get_caller_identity()
+    except (BotoCoreError, ClientError) as e:
+        logger.error("AWS Authentication failed: %s", e)
+        return 2
+
+    regions = get_regions(session, args.region)
+    logger.info("Starting audit across %d region(s)...", len(regions))
+
+    all_unattached_volumes = []
+    for region in regions:
+        logger.debug("Auditing region: %s", region)
+        volumes = audit_region_volumes(session, region)
+        if volumes:
             all_unattached_volumes.extend(volumes)
 
-        total_waste = sum(vol['EstimatedMonthlyCostUSD'] for vol in all_unattached_volumes)
-        total_size = sum(vol['SizeGB'] for vol in all_unattached_volumes)
+    total_waste = sum(vol["MonthlyWasteUSD"] for vol in all_unattached_volumes)
+    total_gb = sum(vol["SizeGB"] for vol in all_unattached_volumes)
 
-        audit_results = {
-            'TotalUnattachedVolumes': len(all_unattached_volumes),
-            'TotalSizeGB': total_size,
-            'TotalEstimatedMonthlyWasteUSD': round(total_waste, 2),
-            'Volumes': all_unattached_volumes
-        }
+    print("\n" + "=" * 60)
+    print("AWS UNATTACHED EBS VOLUMES AUDIT REPORT")
+    print("=" * 60)
+    print(f"Timestamp          : {datetime.utcnow().isoformat()}Z")
+    print(f"Total Volumes Found: {len(all_unattached_volumes)}")
+    print(f"Total Capacity     : {total_gb} GB")
+    print(f"Estimated Waste    : ${total_waste:.2f} USD / month")
+    print("=" * 60)
 
-        if args.output == 'json':
-            print(json.dumps(audit_results, indent=2))
-        else:
-            print("\n" + "="*80)
-            print("AWS UNATTACHED EBS VOLUMES AUDIT REPORT")
-            print("="*80)
-            print(f"Total Unattached Volumes: {len(all_unattached_volumes)}")
-            print(f"Total Capacity:           {total_size} GB")
-            print(f"Estimated Monthly Waste:  ${round(total_waste, 2):,.2f} USD")
-            print("="*80)
-            
-            if all_unattached_volumes:
-                print(f"{'Volume ID':<20} | {'Region':<12} | {'Type':<8} | {'Size (GB)':<10} | {'Monthly Cost':<12} | {'Name Tag'}")
-                print("-" * 85)
-                for vol in all_unattached_volumes:
-                    print(
-                        f"{vol['VolumeId']:<20} | "
-                        f"{vol['Region']:<12} | "
-                        f"{vol['VolumeType']:<8} | "
-                        f"{vol['SizeGB']:<10} | "
-                        f"${vol['EstimatedMonthlyCostUSD']:<11.2f} | "
-                        f"{vol['Name']}"
-                    )
-            print("="*80 + "\n")
+    if all_unattached_volumes:
+        print("\nDetails:")
+        for vol in all_unattached_volumes:
+            name_tag = vol["Tags"].get("Name", "N/A")
+            print(f" - [{vol['Region']}] {vol['VolumeId']} ({vol['VolumeType']}, {vol['SizeGB']}GB) "
+                  f"| Name Tag: {name_tag} | Cost: ${vol['MonthlyWasteUSD']}/mo")
+    else:
+        print("\nNo unattached EBS volumes found. Good job keeping things clean!")
 
-        sys.exit(0)
+    if args.output:
+        import json
+        try:
+            report_data = {
+                "Timestamp": datetime.utcnow().isoformat(),
+                "TotalVolumes": len(all_unattached_volumes),
+                "TotalCapacityGB": total_gb,
+                "EstimatedMonthlyWasteUSD": total_waste,
+                "Volumes": all_unattached_volumes
+            }
+            with open(args.output, "w", encoding="utf-8") as f:
+                json.dump(report_data, f, indent=4)
+            logger.info("Report successfully exported to %s", args.output)
+        except IOError as e:
+            logger.error("Failed to write output file: %s", e)
 
-    except KeyboardInterrupt:
-        logging.warning("Audit process interrupted by user.")
-        sys.exit(130)
-    except Exception as e:
-        logging.critical("An unhandled critical error occurred: %s", e, exc_info=True)
-        sys.exit(1)
+    if args.delete and all_unattached_volumes:
+        delete_volumes(session, all_unattached_volumes)
 
-if __name__ == '__main__':
-    main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
