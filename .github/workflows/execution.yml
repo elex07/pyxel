@@ -1,8 +1,8 @@
-name: Daily Generated Commit
+name: Workflow pyxel
 
 on:
-  schedule:
-    - cron: "13,37 * * * *"   # Adjust hour/minute per repo (UTC)
+  #schedule:
+  #  - cron: "13 17 * * *"   # Adjust hour/minute per repo (UTC)
   workflow_dispatch:       # Allows manual "Run workflow" testing from the Actions tab
 
 permissions:
