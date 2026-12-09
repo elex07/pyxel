@@ -1,4 +1,3 @@
-containers_k8s/k8s_crashloop_pod_collector.py|Create A Kubernetes pod diagnostics collector fetching logs and events for CrashLoopBackOff pods
 containers_k8s/docker_dangling_resource_pruner.py|Create A dry-run-first Docker cleanup utility reporting reclaimable images, volumes, and exited containers
 cicd_automation/git_stale_branch_cleaner.py|Create A Git repository maintenance tool listing merged or stale branches older than 60 days
 cicd_automation/secret_leak_regex_scanner.py|Create A pre-commit entropy and regex scanner detecting hardcoded API keys, tokens, and private keys
@@ -18,3 +17,4 @@ linux_diagnostics/process_file_descriptor_leaks.py|Create A diagnostic script to
 linux_diagnostics/kernel_module_blacklist_auditor.py|Create A kernel module auditor checking loaded drivers against a compliance blacklist
 sre_reliability/redis_cluster_failover_monitor.py|Create A monitoring script that polls Redis cluster node health and replication lag to trigger automated failover alerts
 aws_ops/rds_automated_snapshot_retention_enforcer.py|Create An RDS automated snapshot retention enforcer that flags databases missing required backup windows
+security_compliance/sudoers_privilege_escalation_auditor.py|Create A Linux sudoers configuration analyzer detecting overly permissive user privileges and potential security risks
