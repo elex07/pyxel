@@ -1,4 +1,3 @@
-cicd_automation/yaml_env_config_validator.py|Create A deployment config validator checking required keys and schema types across environment YAML files
 sre_reliability/prometheus_alert_silencer.py|Create An Alertmanager API client to create, list, and expire maintenance window silences
 sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and burn-rate calculator from availability target and downtime minutes
 backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
@@ -18,3 +17,4 @@ security_compliance/sudoers_privilege_escalation_auditor.py|Create A Linux sudoe
 networking/haproxy_backend_health_monitor.py|Create A real-time HAProxy backend health checker parsing socket statistics and alerting on degraded nodes
 kubernetes_ops/ingress_tls_certificate_expiration_checker.py|Create A Kubernetes ingress controller TLS certificate expiration auditor that generates alerts for expiring domains
 aws_ops/ec2_stale_security_group_cleaner.py|Create An automated cleanup script that identifies and removes unused or dangling AWS EC2 security groups with no attached network interfaces
+linux_diagnostics/network_socket_buffer_analyzer.py|Create A network socket buffer analyzer tuning kernel parameters and inspecting memory allocation under high load
