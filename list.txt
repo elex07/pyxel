@@ -1,4 +1,3 @@
-sre_reliability/prometheus_alert_silencer.py|Create An Alertmanager API client to create, list, and expire maintenance window silences
 sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and burn-rate calculator from availability target and downtime minutes
 backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
 linux_diagnostics/kernel_sysctl_drift_checker.py|Create A kernel sysctl parameter drift detector against golden compliance baselines
