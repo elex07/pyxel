@@ -1,4 +1,3 @@
-sre_reliability/slo_error_budget_calculator.py|Create An SRE error budget and burn-rate calculator from availability target and downtime minutes
 backup_recovery/tar_checksum_backup_rotator.py|Create An incremental directory backup script with SHA-256 manifest verification and GFS retention rotation
 linux_diagnostics/kernel_sysctl_drift_checker.py|Create A kernel sysctl parameter drift detector against golden compliance baselines
 networking/iptables_rule_audit_generator.py|Create An iptables and nftables rule auditor that parses active firewall policies for redundant rules and exposed ports
@@ -17,3 +16,4 @@ networking/haproxy_backend_health_monitor.py|Create A real-time HAProxy backend 
 kubernetes_ops/ingress_tls_certificate_expiration_checker.py|Create A Kubernetes ingress controller TLS certificate expiration auditor that generates alerts for expiring domains
 aws_ops/ec2_stale_security_group_cleaner.py|Create An automated cleanup script that identifies and removes unused or dangling AWS EC2 security groups with no attached network interfaces
 linux_diagnostics/network_socket_buffer_analyzer.py|Create A network socket buffer analyzer tuning kernel parameters and inspecting memory allocation under high load
+linux_diagnostics/ntp_clock_drift_monitor.py|Create An NTP clock drift and synchronization status monitor across cluster nodes
