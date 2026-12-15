@@ -1,4 +1,3 @@
-networking/iptables_rule_audit_generator.py|Create An iptables and nftables rule auditor that parses active firewall policies for redundant rules and exposed ports
 security_compliance/ssh_authorized_keys_auditor.py|Create An SSH authorized keys auditor that flags unauthorized public keys and insecure file permissions across user homes
 linux_diagnostics/network_interface_drop_monitor.py|Create A network interface error and packet drop monitor that alerts on incremental interface degradation from /proc/net/dev
 linux_diagnostics/tcp_connection_state_counter.py|Create A TCP connection state aggregator that tracks TIME_WAIT and CLOSE_WAIT socket exhaustion risks
@@ -17,3 +16,4 @@ linux_diagnostics/network_socket_buffer_analyzer.py|Create A network socket buff
 linux_diagnostics/ntp_clock_drift_monitor.py|Create An NTP clock drift and synchronization status monitor across cluster nodes
 sre_reliability/kafka_consumer_lag_alerter.py|Create A real-time Kafka consumer lag monitoring and alerting script with PagerDuty integration
 linux_diagnostics/arp_table_spoofing_detector.py|Create An ARP table anomaly and potential spoofing activity detector
+linux_diagnostics/ext4_filesystem_fragmentation_checker.py|Create An ext4 filesystem fragmentation checker that inspects mount points for high extent tree depth and fragmentation levels
